@@ -5,6 +5,10 @@ Proprietary blob tree for the **Infinix GT 30 Pro (X6873)**, MediaTek
 [android_device_infinix_X6873](https://github.com/kaminarich/android_device_infinix_X6873)
 at `vendor/infinix/X6873`.
 
+Branch: **`lineage-24.0`** (latest LineageOS). See
+[docs/lineage.md](https://github.com/kaminarich/android_device_infinix_X6873/blob/lineage-24.0/docs/lineage.md)
+for why that branch is usable with this device's Android 14-generation vendor.
+
 ## Blob source
 
 ```
