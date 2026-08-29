@@ -22,10 +22,16 @@ board first API    : 34
 VINTF target-level : 8
 ```
 
-The blob **list** (3621 entries) is maintained in the device tree at
-`proprietary-files.txt`, generated from that dump's own `all_files.txt`
-inventory — 2260 from `vendor`, 1332 from `odm`, 29 curated from `system_ext`.
+The blob **list** is maintained in the device tree at `proprietary-files.txt`
+and mirrored here as `blob-list.txt`: **2050 curated entries** (2020 `vendor`,
+30 `system_ext`), derived from that dump's own `all_files.txt` inventory.
 Nothing was copied from another device.
+
+This is a LineageOS tree, not a stock repack. A full `vendor` + `odm` sweep would
+be 3621 entries; everything LineageOS, AOSP or `hardware/mediatek` can build is
+built from source instead — including the open MediaTek AIDL HALs for bluetooth,
+boot, health, memtrack, thermal, usb, usb gadget and vibrator. The whole `odm`
+partition (1339 files) is left stock and never rebuilt.
 
 ## Status
 
@@ -62,6 +68,20 @@ Same kernel binary and same module set means no KMI or driver skew.
 partitions this project leaves untouched (`vendor_dlkm`, `odm_dlkm`,
 `system_dlkm`, `dtbo`, modem and other firmware) match these blobs.
 
+## Not extracted on purpose
+
+| Excluded | Count | Reason |
+|---|---|---|
+| `odm/**` | 1339 | left stock, never rebuilt |
+| `system_ext/**` except MediaTek telephony | 1204 | Transsion framework and apps |
+| `vendor/etc/security/cacerts/**` | 134 | AOSP ships the CA store |
+| `vendor/etc/permissions/**` | 99 | AOSP permission XMLs via `device.mk` |
+| 8 stock HAL services | 56 | open MediaTek AIDL HALs used instead |
+| `vendor/etc/selinux/**` | 37 | policy compiled from source |
+| overlays / `*ResOverlay` | 12 | AOSP/LineageOS RROs |
+| `libmtkperf_client`, `libaedv` | 3 | open reimplementations |
+| `GpuGameDriver.mt6897` | 1 | updatable driver package |
+
 ## What is covered
 
 Audio · Bluetooth · Camera (MediaTek ISP + Transsion) · DRM (Widevine L1) ·
@@ -74,10 +94,17 @@ and assets from `odm`.
 
 Kernel modules are **not** here:
 
-- vendor_ramdisk modules (241) live in
+- vendor_ramdisk modules (241 + 4 for recovery touch/haptics) live in
   [android_kernel_infinix_X6873](https://github.com/kaminarich/android_kernel_infinix_X6873)
 - `vendor_dlkm` (216), `odm_dlkm` (~60) and `system_dlkm` (59) are left **stock**;
   the fingerprint driver `tran_fp_v2.ko` is in stock `odm_dlkm`
+
+## Flashing rule
+
+Because `odm`, the DLKM partitions and the Transsion `tr_*` partitions are left
+stock, **never flash a rebuilt full `super.img`** — it would wipe them. Sideload
+the LineageOS package from recovery (it writes only `AB_OTA_PARTITIONS`), or
+flash individual logical partitions in `fastbootd`.
 
 ## Fingerprint stack (verified, not inferred)
 
