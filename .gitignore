@@ -1,0 +1,4 @@
+# Extraction output is committed deliberately, never accidentally.
+# Nothing secret belongs in this repository.
+.env
+*.env
